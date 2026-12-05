@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ミナとポコの漫画と実験で、力とロボットの動きの関係を学ぶ中学生向けの教材。">
+  <meta name="theme-color" content="#f7f3e8">
+  <title>マンガで学ぶ ロボットの動力学 | フィジカルAI工作室</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#story">本文へ移動</a>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <a class="brand" href="#top"><span aria-hidden="true">✦</span> フィジカルAI工作室</a>
+      <nav aria-label="ページ案内"><a href="#story">漫画と実験</a><a href="#quiz">おさらい</a></nav>
+    </div>
+  </header>
+  <main id="top">
+    <section class="cover wrap" aria-labelledby="title">
+      <div class="cover-copy">
+        <p class="eyebrow">PHYSICAL AI / DAY 4</p>
+        <h1 id="title"><span>マンガで学ぶ</span>ロボットの<br>動力学</h1>
+        <p class="cover-lead">同じ箱、同じ高さ。中に本を入れたら、ロボットの腕は前と同じ力で持ち上げられる？</p>
+        <a class="button primary" href="#story">漫画を読む</a>
+      </div>
+      <figure class="cover-art">
+        <img src="assets/panel-1.webp" width="512" height="512" alt="工作室で、本が入ったオレンジ色の箱とロボットアームを見比べるミナとポコ。">
+        <figcaption>「箱の中身が変わったら？」</figcaption>
+      </figure>
+    </section>
+
+    <div class="rail">
+      <nav class="wrap chapter-nav" aria-label="章の目次">
+        <a href="#story">導入</a><a href="#equation">運動方程式</a><a href="#inverse">逆動力学</a><a href="#forward">順動力学</a><a href="#gravity">重力補償</a><a href="#practice">実践・付録</a>
+      </nav>
+      <div class="progress" aria-hidden="true"><div id="progress-bar"></div></div>
+    </div>
+
+    <div class="wrap chapters">
+      <section class="chapter" id="story" aria-labelledby="intro-title">
+        <div class="chapter-heading"><p class="eyebrow">導入 · pp. 3–5</p><h2 id="intro-title">同じ箱でも、持ち上げる力は変わる？</h2></div>
+        <div class="scene">
+          <figure class="panel"><img src="assets/panel-1.webp" width="512" height="512" alt="ミナとポコが、空箱と本を入れた箱を見比べる。"></figure>
+          <div class="dialog">
+            <p class="bubble mina"><b>ミナ</b> 前に計算した角度で、今度は本の入った箱を持ち上げよう！</p>
+            <p class="bubble poko"><b>ポコ</b> 肩とひじの角度は同じでも、モーターの力が足りないかもしれないよ。</p>
+            <p><strong>運動学</strong>で、関節の角度と手先の位置を結びつけました。<strong>動力学</strong>では、そこに質量や重力、モーターの力を加えて考えます。</p>
+          </div>
+        </div>
+        <div class="lab" id="lever-lab">
+          <div class="lab-heading"><p class="eyebrow">実験 · トルク</p><h3>ドアは、どこを押すと回しやすい？</h3><p>同じ力のまま、押す位置を蝶番から遠ざけよう。</p></div>
+          <div class="lab-body">
+            <div class="stage"><canvas id="lever-canvas" role="img" aria-label="上から見たドア。蝶番からの距離と押す力が矢印で示される。"></canvas></div>
+            <div class="controls">
+              <label for="lever-distance">蝶番からの距離 <output id="lever-distance-value">0.30 m</output></label>
+              <input id="lever-distance" type="range" min="10" max="90" step="5" value="30">
+              <label for="lever-force">押す力 <output id="lever-force-value">10 N</output></label>
+              <input id="lever-force" type="range" min="2" max="20" value="10">
+              <p class="readout">回すはたらき <output id="lever-torque" for="lever-distance lever-force">3.00 N·m</output></p>
+              <p class="hint">ドアに直角に押すとき、<strong>トルク ＝ 力 × 蝶番からの距離</strong>。N（ニュートン）は力、N·mはトルクの単位です。</p>
+            </div>
+          </div>
+        </div>
+        <details class="slides" open><summary>スライド別の解説 <span>pp. 3–5</span></summary>
+          <div class="slide-list">
+            <article><h3><span>p. 3</span> なぜ動力学まで学ぶの？</h3><p>同じ棚まで運ぶときも、空箱より本の箱のほうが持ち上げに力がいります。急に持ち上げれば、さらに力がいります。動力学は、シミュレーターで動きを再現するとき、無理なく動ける道順を作るとき、モーターを選ぶときに使います。</p></article>
+            <article><h3><span>p. 4</span> つながった部品は一緒に動く</h3><p>肩とひじでつながる腕のように、いくつもの物体が関節でつながるものを<strong>マルチボディシステム</strong>と呼びます。ブランコなら、座る板・鎖・人がそれぞれ動き、重力や摩擦の影響を受けます。形がほぼ変わらない部品として計算するときは<strong>剛体</strong>と呼びます。</p></article>
+            <article><h3><span>p. 5</span> モーターの力と腕の動きを結ぶ</h3><p>ロボットを動かす装置を<strong>アクチュエータ</strong>と呼びます。回るモーターならトルク、引き出し型の関節なら押し引きする力を出します。運動を記録する数字は、たとえば「ひじは60度」「毎秒何度回っているか」「その回る速さがどれだけ変化するか」です。</p></article>
+          </div>
+        </details>
+      </section>
+
+      <section class="chapter" id="equation" aria-labelledby="equation-title">
+        <div class="chapter-heading"><p class="eyebrow">運動方程式 · pp. 6–16</p><h2 id="equation-title">モーターが受け持つ力を数えよう</h2></div>
+        <div class="scene">
+          <figure class="panel"><img src="assets/panel-2.webp" width="512" height="512" loading="lazy" alt="ミナが台に取り付けられたレバーの端を押す。"></figure>
+          <div class="dialog">
+            <p class="bubble mina"><b>ミナ</b> 水の入ったボトルを腕を伸ばして持つと、肩にずしっと来るね。</p>
+            <p class="bubble poko"><b>ポコ</b> 同じボトルでも、腕の形で重力の効き方が変わるんだ。急いで動かすなら、加速させる分の力も考えよう。</p>
+            <p><strong>運動方程式</strong>は、モーターの力や外からの力が、腕の動きとどうつながるかを表す式です。</p>
+          </div>
+        </div>
+        <div class="formula-box">
+          <h3>運動方程式を言葉で読む</h3>
+          <div class="formula" aria-label="慣性による分、足す、動いている関節どうしの影響、足す、重力に逆らう分。イコール。モーター、足す、外から受ける力の関節への影響。">
+            <span>慣性による分 <small>M(q) q̈</small></span><i>＋</i><span>動く関節どうしの影響 <small>h(q, q̇)</small></span><i>＋</i><span>重力に逆らう分 <small>g(q)</small></span><i>＝</i><span>モーター <small>τ</small></span><i>＋</i><span>外力の関節への影響 <small>JᵀF</small></span>
+          </div>
+          <p>q は関節の位置（回る関節なら角度）、q̇ は速度、q̈ は加速度。上の式は外からロボットが受ける力を F とした書き方です。摩擦があれば、その影響もモデルに加えます。</p>
+        </div>
+        <details class="slides" open><summary>スライド別の解説 <span>pp. 6–16</span></summary>
+          <div class="slide-list">
+            <article><h3><span>p. 6</span> 力と運動を一つの式にする</h3><p>ブランコをこぐときは、今の姿勢と速さ、次にどれだけ速くしたいかで必要な力が変わります。ロボットでも、各関節の数値で見る<strong>関節空間</strong>と、手先の位置や向きで見る<strong>タスク空間</strong>があり、何を動かしたいかで使い分けます。</p></article>
+            <article><h3><span>p. 7</span> 式をつくる力の内訳</h3><p><strong>慣性</strong>は、止まっている物を動かしたり、動く物を止めたりしにくい性質です。肩を加速すると、つながったひじにも影響が出ます。<strong>質量行列</strong>は、どの関節の加速がどの関節の負担に効くかを並べた表です。回転いすの上で腕を伸ばし縮めするように、動く関節の組み合わせで生まれる分もあります。これがコリオリ・遠心の項です。壁に手を押し返されたら、<strong>ヤコビ行列の転置</strong>がその影響を肩やひじの負担に換算します。最後にモーターの出せる上限も確認します。</p></article>
+            <article><h3><span>p. 8</span> URDFはロボットの組み立て図</h3><p><strong>URDF</strong>は、リンクの質量や重心、回しにくさ、関節の軸、衝突判定に使う形などを書けるファイルです。自転車の部品表を見れば何でできているかが分かるように、計算に必要な材料が分かります。その材料と現在の姿勢から、ライブラリが力を計算します。</p></article>
+            <article><h3><span>p. 9</span> 動力学を組み立てる二つの見方</h3><p>坂を下る台車なら、高さのエネルギーが速さに変わるところを見るのが<strong>ラグランジュ形式</strong>。重力や床の力を一つずつ描いて動きを調べるのが<strong>ニュートン・オイラー形式</strong>です。台車を仮に少し動かしたときの仕事を調べるダランベールの考え方など、別の組み立て方もあります。</p></article>
+            <article><h3><span>p. 10</span> ラグランジュ形式とエネルギー</h3><p>速いほど増える<strong>運動エネルギー K</strong>と、高いほど増える<strong>位置エネルギー U</strong>を計算します。その差 L ＝ K − U を使い、物体が取りうる軌道を少し変えたときの L の時間合計を調べると、運動の式が作れます。ここでは摩擦などのない基本形を考えます。モーターの力などは一般化力として式に加えられます。</p></article>
+            <article><h3><span>p. 11</span> 練習問題。おもりを真上に引く</h3><p>上下にしか動けないおもりを上向きの力 f で引きます。下向きには重力 mg。上を正にすると<strong>ma ＝ f − mg</strong>です。f と mg が同じなら加速度はゼロで、止まっていればその高さを保ちます。エネルギーで考えても、力を足し合わせても同じ式になります。</p></article>
+            <article><h3><span>p. 12</span> 前回の運動学から式を作る</h3><p>まず全リンクの重心の場所を求め、前回の<strong>ヤコビ行列</strong>で関節の速さから各リンクの速さを求めます。次に、その速さと回転から運動エネルギー、高さから位置エネルギーを計算して足し合わせます。最後に、一つの変数だけを少し動かしたときの変化を計算する<strong>偏微分</strong>で、関節ごとの運動方程式を取り出します。</p></article>
+            <article><h3><span>p. 13</span> ニュートン・オイラー形式の往復</h3><p>腕を一本ずつ順に調べます。土台から手先へは、となりの部品の動きを受け継いで速度と加速度を計算。手先から土台へは、先にある部品を動かすための力を順に持ち帰ります。何人かでつないだ荷車を引くとき、先頭ほど後ろの車の負担を受け持つイメージです。</p></article>
+            <article><h3><span>p. 14</span> まっすぐ動く力と、回すトルク</h3><p>ニュートンの式は重心がどう加速するか、オイラーの式は部品がどう回り方を変えるかを扱います。手でドアを斜めに押しても、蝶番の軸まわりのトルクがドアの開閉に効きます。滑る関節では、レールに沿う方向の力を取り出します。</p></article>
+            <article><h3><span>p. 15</span> 往復の手順を計算にする</h3><p><strong>RNEA（再帰ニュートン・オイラー法）</strong>は、姿勢・速度・加速度を入力し、関節トルクや力を返します。先に動き、帰りに力を計算します。固定サイズの計算をリンクごとに行う基本形なら、リンク数が2倍になると計算の手間もおよそ2倍。これを O(n) と書きます。</p></article>
+            <article><h3><span>p. 16</span> 手法の前に、部品表を確かめる</h3><p>重いバッテリーの位置を図面で間違えれば、どんな計算法でも求めた力はずれます。まず質量・重心・慣性・接触形状をチェック。式の意味を追うならラグランジュ、必要な力を繰り返し求めるなら RNEA、力から加速度を出すなら ABA（関節体アルゴリズム）が使えます。</p></article>
+          </div>
+        </details>
+      </section>
+
+      <section class="chapter" id="inverse" aria-labelledby="inverse-title">
+        <div class="chapter-heading"><p class="eyebrow">逆動力学 · pp. 17–21</p><h2 id="inverse-title">この動きに必要なトルクはいくつ？</h2></div>
+        <div class="scene">
+          <figure class="panel"><img src="assets/panel-3.webp" width="512" height="512" loading="lazy" alt="ミナとポコが、机の上に描いた腕の移動ルートを確認する。"></figure>
+          <div class="dialog">
+            <p class="bubble mina"><b>ミナ</b> 箱を落としたくないから、最初はゆっくり、棚の手前でまたゆっくりにしよう。</p>
+            <p class="bubble poko"><b>ポコ</b> 何秒後にどんな姿勢と速さになりたいか決まれば、各瞬間に必要な力を逆算できるね。</p>
+            <p><strong>逆動力学</strong>は「させたい動き」から「その動きに必要なモーターの力」へ進む計算です。</p>
+          </div>
+        </div>
+        <div class="lab" id="rnea-lab">
+          <div class="lab-heading"><p class="eyebrow">実験 · RNEA</p><h3>土台から手先へ。力を集めて帰る</h3><p>次の段階を押して、計算が伝わる順番をたどろう。</p></div>
+          <div class="lab-body">
+            <div class="stage"><canvas id="rnea-canvas" role="img" aria-label="土台、肩、ひじ、手先の順に並ぶアーム。点灯する場所が今の計算の位置。"></canvas></div>
+            <div class="controls rnea-controls">
+              <p class="phase" id="rnea-phase">準備</p>
+              <p id="rnea-note" role="status">動かしたい腕の姿勢、速度、加速度が決まったところ。</p>
+              <button type="button" class="button primary" id="rnea-next">次の段階</button>
+              <button type="button" class="button secondary" id="rnea-reset">最初に戻す</button>
+            </div>
+          </div>
+        </div>
+        <details class="slides" open><summary>スライド別の解説 <span>pp. 17–21</span></summary>
+          <div class="slide-list">
+            <article><h3><span>p. 17</span> 二つの問い。動きから力、力から動き</h3><p>「自転車をこの速さまで加速するにはどれだけこぐ？」は逆。「これだけペダルを踏んだらどれだけ加速する？」は<strong>順動力学</strong>。逆では欲しい加速度まで決まっています。順では、関節が互いに影響し合う中から未知の加速度を一緒に求めます。</p></article>
+            <article><h3><span>p. 18</span> 軌道どおりに動くために先回りする</h3><p>上り坂に入る直前に自転車を強くこぐように、予想できる負担に先に力を足すのが<strong>フィードフォワード</strong>。計算が少し外れたら、センサーで見つけたずれを<strong>フィードバック</strong>で直します。PD制御なら位置のずれと速度のずれを見ます。1 kHzで更新する例なら、次の指令まで1ミリ秒です。</p></article>
+            <article><h3><span>p. 19</span> RNEAを毎回速く計算する工夫</h3><p>箱の重さや腕の部品図は先に登録し、刻々と変わる姿勢・速度・加速度だけを毎回入れ替えます。質量分布は重心を基準にすると整理しやすくなります。<strong>空間ベクトル</strong>を使えば、回転と移動それぞれの3方向を6個の数でまとめて扱えます。</p></article>
+            <article><h3><span>p. 20</span> 計算した力を制御に組み込む</h3><p>箱を持つ腕には、今の姿勢で重力を受け止める分、加速させる分、すでに動いている関節の影響分がいります。RNEAはこの見積もりを出すモデル部分です。続けてセンサーを読み、ずれを直し、モーターが出せる範囲の指令を送ります。回る関節にはトルク、滑る関節には押し引きの力が返ります。</p></article>
+            <article><h3><span>p. 21</span> 押されたときと、物を押すとき</h3><p>横から押された二足ロボットは、足を出す場所を決め、踏み出すための関節トルクと床から受ける力を計算して立て直せます。手で箱を押して滑らせる作業なら、握って運ぶときと違い、机との摩擦や押す位置で箱の向きが変わります。モデルを測定や学習で補うと、計算しづらい接触を扱いやすくなります。</p></article>
+          </div>
+        </details>
+      </section>
+
+      <section class="chapter" id="forward" aria-labelledby="forward-title">
+        <div class="chapter-heading"><p class="eyebrow">順動力学 · pp. 22–24</p><h2 id="forward-title">その力を出したら、腕はどう動く？</h2></div>
+        <div class="scene">
+          <figure class="panel"><img src="assets/panel-4.webp" width="512" height="512" loading="lazy" alt="腕が重力で下がり始め、そばにいるポコがびっくりする。"></figure>
+          <div class="dialog">
+            <p class="bubble mina"><b>ミナ</b> モーターを切ったら、空中の箱はそのまま？</p>
+            <p class="bubble poko"><b>ポコ</b> 重力に引かれるよ。モーターがゼロでも、腕を回そうとする力はあるんだ。</p>
+            <p><strong>順動力学</strong>は、今の状態と力から次の加速度を出す計算です。何度も繰り返すと、先の動きをシミュレーションできます。</p>
+          </div>
+        </div>
+        <div class="lab" id="motion-lab">
+          <div class="lab-heading"><p class="eyebrow">実験 · 順と逆</p><h3>トルクを決めてから試す。加速度から逆算する</h3><p>はじめは腕が水平で静止。トルクを0にして再生してみよう。</p></div>
+          <div class="lab-body">
+            <div class="stage"><canvas id="motion-canvas" role="img" aria-label="水平から出発する一関節の腕。オレンジの箱は腕の先のおもり。"></canvas></div>
+            <div class="controls">
+              <fieldset class="modes"><legend>計算の向き</legend><label><input type="radio" name="direction" value="forward" checked> 順動力学</label><label><input type="radio" name="direction" value="inverse"> 逆動力学</label></fieldset>
+              <label for="motion-input"><span id="motion-label">モーターのトルク</span> <output id="motion-input-value">0.0 N·m</output></label>
+              <input id="motion-input" type="range" min="-5" max="12" step="0.5" value="0">
+              <p class="readout"><span id="motion-answer-label">最初の加速度</span> <output id="motion-answer" for="motion-input">−16.35 rad/s²</output></p>
+              <div class="button-row"><button class="button primary" type="button" id="motion-play">再生</button><button class="button secondary" type="button" id="motion-stop">初期位置に戻す</button></div>
+              <p id="motion-status" class="hint" role="status">一関節の簡易モデル。正は腕が上がる向き。逆で出すのは開始時に必要なトルクです。</p>
+            </div>
+          </div>
+        </div>
+        <details class="slides" open><summary>スライド別の解説 <span>pp. 22–24</span></summary>
+          <div class="slide-list">
+            <article><h3><span>p. 22</span> 先の動きが分かると何に使える？</h3><p>ゲームでボールを投げる前に着地点を予想するように、物理シミュレーターは力から先の動きを予想します。ロボットでは、壁に当たらない軌道を選んだり、センサーが次の測定値を出すまで姿勢を予測したりできます。</p></article>
+            <article><h3><span>p. 23</span> 関節が増えると難しくなる理由</h3><p>折りたたんだ腕と伸ばした腕では、肩を同じトルクで回しても加速のしかたが変わります。動きが速いと関節どうしの影響も強まり、床に触れていれば、床を突き抜けない条件も入ります。多関節では、これらの条件つきで加速度を繰り返し解きます。</p></article>
+            <article><h3><span>p. 24</span> 加速度を求めて、時間を少し進める</h3><p>加速度を求め、短い時間のぶんだけ速度を変え、その速度で位置を進めます。この積み重ねが<strong>数値積分</strong>です。ABAは、接触制約のない木構造などで順動力学を効率よく計算します。CRBAは質量行列を作る方法で、その行列を使って加速度を解く手もあります。</p></article>
+          </div>
+        </details>
+      </section>
+
+      <section class="chapter" id="gravity" aria-labelledby="gravity-title">
+        <div class="chapter-heading"><p class="eyebrow">重力補償 · pp. 25–27</p><h2 id="gravity-title">手を離しても、腕を支えられる？</h2></div>
+        <div class="scene">
+          <figure class="panel"><img src="assets/panel-5.webp" width="512" height="512" loading="lazy" alt="ミナが手のひらを添え、オレンジ色の箱を持つアームをそっと案内する。"></figure>
+          <div class="dialog">
+            <p class="bubble mina"><b>ミナ</b> 本の箱の下を友だちが支えてくれたら、私は横へ案内するだけでよさそう。</p>
+            <p class="bubble poko"><b>ポコ</b> モーターに、その「下から支える役」を頼もう。腕の角度に合わせて力を変えるよ。</p>
+            <p><strong>重力補償</strong>は、重力のトルクを打ち消す分を先に足すこと。ゆっくり動かすときは、手で案内しやすくなります。</p>
+          </div>
+        </div>
+        <div class="lab" id="gravity-lab">
+          <div class="lab-heading"><p class="eyebrow">実験 · 重力補償</p><h3>見積もりが違うと、腕はどっちへ動く？</h3><p>まず補償を切って腕を水平に。次に補償を入れ、本当は1 kgの箱を0.5 kgと見積もってみよう。</p></div>
+          <div class="lab-body">
+            <div class="stage"><canvas id="gravity-canvas" role="img" aria-label="箱を支える一関節の腕。下向きの矢印は重力。"></canvas></div>
+            <div class="controls">
+              <label for="gravity-angle">腕の角度 <output id="gravity-angle-value">0°</output></label>
+              <input id="gravity-angle" type="range" min="-90" max="90" step="5" value="0">
+              <label for="gravity-mass">モデルで見積もった箱の質量 <output id="gravity-mass-value">1.0 kg</output></label>
+              <input id="gravity-mass" type="range" min="0" max="2" step="0.1" value="1">
+              <label class="check"><input type="checkbox" id="gravity-on" checked> 重力補償を入れる</label>
+              <p class="readout">残るトルク <output id="gravity-result" for="gravity-angle gravity-mass gravity-on">0.00 N·m</output></p>
+              <p class="hint" id="gravity-status" role="status">重力のトルクとモーターのトルクがつり合う。</p>
+            </div>
+          </div>
+        </div>
+        <details class="slides" open><summary>スライド別の解説 <span>pp. 25–27</span></summary>
+          <div class="slide-list">
+            <article><h3><span>p. 25</span> 重力に負けない分だけ出す</h3><p>水平な定規の先におもりを付けると、根元が回されます。同じ大きさのトルクを反対向きに加えれば、その場で支えられます。ゆっくりなら加速の影響が小さく、重力分を見積もるだけでも助けになります。急に動けば、動かしにくさも感じます。</p></article>
+            <article><h3><span>p. 26</span> モデル、測定、センサーを使い分ける</h3><p>部品の質量や重心を図面から計算する方法、いろいろな角度で腕を止めて実際に必要なトルクからモデルを合わせる方法、手先センサーで荷物から受ける力やモーメントを測って関節への影響を換算する方法があります。手先の測定だけでは、腕自身の重さは別途見積もります。</p></article>
+            <article><h3><span>p. 27</span> 手で動きを教えるロボット</h3><p>協働ロボットでは、人が腕に手を添えて運ぶルートを教える<strong>ダイレクト教示</strong>があります。重力補償が腕を支えると、人は小さな力で案内できます。速い動きや正確な追従には、加速と関節どうしの影響も見込み、センサーでずれを直します。</p></article>
+          </div>
+        </details>
+      </section>
+
+      <section class="chapter" id="practice" aria-labelledby="practice-title">
+        <div class="chapter-heading"><p class="eyebrow">実践・付録 · pp. 28–33</p><h2 id="practice-title">箱が棚に着いた。どこを確かめる？</h2></div>
+        <div class="scene">
+          <figure class="panel"><img src="assets/panel-6.webp" width="512" height="512" loading="lazy" alt="箱を台に運んだアームの横で、ミナがこぶしを上げ、ポコが笑う。"></figure>
+          <div class="dialog">
+            <p class="bubble mina"><b>ミナ</b> 棚に着いた！ 次は箱にもう1冊入れて、同じ動きができるか試したい。</p>
+            <p class="bubble poko"><b>ポコ</b> まず重さを測って、モデルに登録し直そう。持つ場所が変わるなら、重心も確認しようね。</p>
+            <p>実機と計算がずれたときは、<strong>重さ、重心、関節軸、センサーの値</strong>を一つずつ確かめます。</p>
+          </div>
+        </div>
+        <details class="slides" open><summary>スライド別の解説 <span>pp. 28–33</span></summary>
+          <div class="slide-list">
+            <article><h3><span>p. 28</span> 実践。小さなテストで確かめる</h3><p>最初は一関節で、箱を水平に支える計算をして測定と比べます。シミュレーターで姿勢を固定し、重力だけの向きを反転させれば、重力を支えるトルクも反転するはずです。電気の消費と機械の仕事を比べる場合は、モーターの発熱や摩擦による損失も考えます。</p></article>
+            <article><h3><span>p. 29</span> まとめ。欲しい答えから方法を選ぶ</h3><p>必要なトルクなら逆動力学、力を与えた後の加速度なら順動力学、ゆっくり腕を支えるなら重力補償。出発点はどれも力と運動の関係です。エネルギーで立てた式と、部品ごとの力で立てた式は、同じ物理条件を表します。</p></article>
+            <article><h3><span>p. 31</span> 付録。運動学と動力学の見分け方</h3><p>「肩を30度、ひじを60度にすると手はどこ？」は運動学。「その位置で2 kgの箱を止めておくには、肩にどれだけトルクがいる？」は動力学。道順を決めたあと、その道順をモーターで実行できるかを調べると両方がつながります。</p></article>
+            <article><h3><span>p. 32</span> 付録。式の立て方を比べる</h3><p>ラグランジュ形式は、山を滑るボールのエネルギーを帳簿につける見方。ニュートン・オイラー形式は、部品ごとに力の矢印を描く見方。ダランベールの原理では「もしこの方向にほんの少し動いたら」と考え、力と動きにくさのつり合いを調べます。</p></article>
+            <article><h3><span>p. 33</span> 付録。RNEAの手順を読む</h3><p>行きは親リンクの動きを子の座標で表し、子の関節の動きを足して速度と加速度を更新します。帰りは子から受け取った力を自分の座標に直して足し、回転軸や直動軸に効く分を取り出します。ページ内の実験で点灯した順番が、この記号の流れです。</p></article>
+          </div>
+          <p class="slide-note">p. 1 は表紙、p. 2 は目次、p. 30 は締めページです。</p>
+        </details>
+      </section>
+
+      <section class="chapter quiz" id="quiz" aria-labelledby="quiz-title">
+        <div class="chapter-heading"><p class="eyebrow">おさらい</p><h2 id="quiz-title">ミナとポコの3問チェック</h2></div>
+        <div class="quiz-grid">
+          <fieldset class="question"><legend>同じ力でドアを押すなら、回しやすい位置は？</legend>
+            <button type="button" data-correct="false">蝶番のすぐ近く</button><button type="button" data-correct="true">蝶番から遠い所</button>
+            <p class="feedback" role="status" data-explanation="同じ力で直角に押せば、蝶番から遠いほどトルクが大きくなります。"></p>
+          </fieldset>
+          <fieldset class="question"><legend>やりたい運動から、必要なトルクを計算する方法は？</legend>
+            <button type="button" data-correct="true">逆動力学</button><button type="button" data-correct="false">順動力学</button>
+            <p class="feedback" role="status" data-explanation="逆動力学は、欲しい動きから、必要なトルクや力を求めます。"></p>
+          </fieldset>
+          <fieldset class="question"><legend>水平な腕で箱を支える。箱が重くなったら？</legend>
+            <button type="button" data-correct="false">前と同じトルクで支えられる</button><button type="button" data-correct="true">もっと大きなトルクが要る</button>
+            <p class="feedback" role="status" data-explanation="腕の長さと角度が同じなら、箱が重いほど重力のトルクは大きくなります。"></p>
+          </fieldset>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="wrap"><p class="brand"><span aria-hidden="true">✦</span> フィジカルAI工作室</p>
+      <p>参考資料 <a href="https://modernrobotics.northwestern.edu/nu-gm-book-resource/8-3-newton-euler-inverse-dynamics/">Modern Robotics（逆動力学）</a>、<a href="https://modernrobotics.northwestern.edu/nu-gm-book-resource/8-5-forward-dynamics-of-open-chains/">Modern Robotics（順動力学）</a>、<a href="https://gepettoweb.laas.fr/doc/stack-of-tasks/pinocchio/devel/doxygen-html/md_doc_a-features_g-dynamic.html">Pinocchio</a>、<a href="https://docs.ros.org/en/rolling/Tutorials/Intermediate/URDF/Adding-Physical-and-Collision-Properties-to-a-URDF-Model.html">ROS 2のURDF解説</a></p>
+    </div>
+  </footer>
+</body>
+</html>
