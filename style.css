@@ -114,6 +114,7 @@ input[type="radio"], input[type="checkbox"] { width: 1.05rem; height: 1.05rem; m
 .slide-list h3 { display: flex; align-items: baseline; gap: .55rem; font-size: 1.04rem; margin-bottom: .4rem; }
 .slide-list h3 span { flex: none; color: var(--red-dark); font-size: .75rem; font-weight: 850; min-width: 2.35rem; }
 .slide-list p, .slide-note { font-size: .96rem; }
+.slide-list article p + p { margin-top: .55rem; }
 .slide-note { padding-bottom: .85rem; color: var(--muted); }
 
 .quiz { border: 0; }

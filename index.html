@@ -93,15 +93,34 @@
         <details class="slides" open><summary>スライド別の解説 <span>pp. 6–16</span></summary>
           <div class="slide-list">
             <article><h3><span>p. 6</span> 力と運動を一つの式にする</h3><p>ブランコをこぐときは、今の姿勢と速さ、次にどれだけ速くしたいかで必要な力が変わります。ロボットでも、各関節の数値で見る<strong>関節空間</strong>と、手先の位置や向きで見る<strong>タスク空間</strong>があり、何を動かしたいかで使い分けます。</p></article>
-            <article><h3><span>p. 7</span> 式をつくる力の内訳</h3><p><strong>慣性</strong>は、止まっている物を動かしたり、動く物を止めたりしにくい性質です。肩を加速すると、つながったひじにも影響が出ます。<strong>質量行列</strong>は、どの関節の加速がどの関節の負担に効くかを並べた表です。回転いすの上で腕を伸ばし縮めするように、動く関節の組み合わせで生まれる分もあります。これがコリオリ・遠心の項です。壁に手を押し返されたら、<strong>ヤコビ行列の転置</strong>がその影響を肩やひじの負担に換算します。最後にモーターの出せる上限も確認します。</p></article>
+            <article>
+              <h3><span>p. 7</span> 式をつくる力の内訳</h3>
+              <p><strong>慣性</strong>は、止まっている物を動かしたり、動く物を止めたりしにくい性質です。肩を加速すると、つながったひじにも影響が出ます。<strong>質量行列</strong>は、どの関節の加速がどの関節の負担に効くかを並べた表です。</p>
+              <p>動いている腕の負担には、<strong>コリオリ力と遠心力</strong>にあたる分もあります。回転台の上でボールを転がすと、台に乗った人には横に曲がって見えます。その曲がり方を説明するのが、回転中の運動を研究したガスパール＝ギュスターヴ・ド・コリオリにちなむ<strong>コリオリ力</strong>です。一方、台の端に座っているだけでも外へ押されるように感じるのが<strong>遠心力</strong>。名前のとおり「中心から遠ざかる」向きで、英語の <i lang="en">centrifugal</i> もラテン語の「中心」と「逃げる」から来ています。</p>
+              <p>壁に手を押し返されたら、<strong>ヤコビ行列の転置</strong>がその影響を肩やひじの負担に換算します。最後にモーターの出せる上限も確認します。</p>
+            </article>
             <article><h3><span>p. 8</span> URDFはロボットの組み立て図</h3><p><strong>URDF</strong>は、リンクの質量や重心、回しにくさ、関節の軸、衝突判定に使う形などを書けるファイルです。自転車の部品表を見れば何でできているかが分かるように、計算に必要な材料が分かります。その材料と現在の姿勢から、ライブラリが力を計算します。</p></article>
-            <article><h3><span>p. 9</span> 動力学を組み立てる二つの見方</h3><p>坂を下る台車なら、高さのエネルギーが速さに変わるところを見るのが<strong>ラグランジュ形式</strong>。重力や床の力を一つずつ描いて動きを調べるのが<strong>ニュートン・オイラー形式</strong>です。台車を仮に少し動かしたときの仕事を調べるダランベールの考え方など、別の組み立て方もあります。</p></article>
-            <article><h3><span>p. 10</span> ラグランジュ形式とエネルギー</h3><p>速いほど増える<strong>運動エネルギー K</strong>と、高いほど増える<strong>位置エネルギー U</strong>を計算します。その差 L ＝ K − U を使い、物体が取りうる軌道を少し変えたときの L の時間合計を調べると、運動の式が作れます。ここでは摩擦などのない基本形を考えます。モーターの力などは一般化力として式に加えられます。</p></article>
+            <article>
+              <h3><span>p. 9</span> 動力学を組み立てる二つの見方</h3>
+              <p>坂を下る台車なら、高さが下がるにつれて速さが増す様子を、エネルギーで考えるのが<strong>ラグランジュ形式</strong>。数学者ジョゼフ＝ルイ・ラグランジュにちなんだ名前です。</p>
+              <p>重力や床から受ける力を一つずつ調べるのが<strong>ニュートン・オイラー形式</strong>。部品の重心の移動にアイザック・ニュートンの法則を、部品の回転にレオンハルト・オイラーの方程式を使います。</p>
+              <p>台車を仮に少し動かしたときの仕事を調べるダランベールの考え方など、別の組み立て方もあります。</p>
+            </article>
+            <article>
+              <h3><span>p. 10</span> ラグランジュ形式とエネルギー</h3>
+              <p>速いほど増える<strong>運動エネルギー K</strong>から、高いほど増える<strong>位置エネルギー U</strong>を引きます。この <strong>L ＝ K − U</strong> が、英語で「ラグランジュの」を意味する<strong>ラグランジアン</strong>です。</p>
+              <p>軌道を少し変えると、L を時間に沿って足し合わせた値はどう変わるでしょう。その変化を調べると、実際の動きが満たす条件を式にできます。それが<strong>オイラー・ラグランジュ方程式</strong>です。オイラーが取り組んだ問題にラグランジュがより一般的な計算法を示したことから、二人の名前が付いています。</p>
+              <p>ここで扱う<strong>ホロノミック拘束</strong>は、そのときの位置や向きで書ける動きのルールです。ピンと張った糸の振り子なら「支点とおもりの距離は糸の長さと同じ」がそのルール。名前は物理学者ヘルツが導入した語で、ギリシャ語の「全体」と「法則」に由来します。講義では摩擦のない基本形から始め、モーターの力などは一般化力として式に加えます。</p>
+            </article>
             <article><h3><span>p. 11</span> 練習問題。おもりを真上に引く</h3><p>上下にしか動けないおもりを上向きの力 f で引きます。下向きには重力 mg。上を正にすると<strong>ma ＝ f − mg</strong>です。f と mg が同じなら加速度はゼロで、止まっていればその高さを保ちます。エネルギーで考えても、力を足し合わせても同じ式になります。</p></article>
             <article><h3><span>p. 12</span> 前回の運動学から式を作る</h3><p>まず全リンクの重心の場所を求め、前回の<strong>ヤコビ行列</strong>で関節の速さから各リンクの速さを求めます。次に、その速さと回転から運動エネルギー、高さから位置エネルギーを計算して足し合わせます。最後に、一つの変数だけを少し動かしたときの変化を計算する<strong>偏微分</strong>で、関節ごとの運動方程式を取り出します。</p></article>
             <article><h3><span>p. 13</span> ニュートン・オイラー形式の往復</h3><p>腕を一本ずつ順に調べます。土台から手先へは、となりの部品の動きを受け継いで速度と加速度を計算。手先から土台へは、先にある部品を動かすための力を順に持ち帰ります。何人かでつないだ荷車を引くとき、先頭ほど後ろの車の負担を受け持つイメージです。</p></article>
             <article><h3><span>p. 14</span> まっすぐ動く力と、回すトルク</h3><p>ニュートンの式は重心がどう加速するか、オイラーの式は部品がどう回り方を変えるかを扱います。手でドアを斜めに押しても、蝶番の軸まわりのトルクがドアの開閉に効きます。滑る関節では、レールに沿う方向の力を取り出します。</p></article>
-            <article><h3><span>p. 15</span> 往復の手順を計算にする</h3><p><strong>RNEA（再帰ニュートン・オイラー法）</strong>は、姿勢・速度・加速度を入力し、関節トルクや力を返します。先に動き、帰りに力を計算します。固定サイズの計算をリンクごとに行う基本形なら、リンク数が2倍になると計算の手間もおよそ2倍。これを O(n) と書きます。</p></article>
+            <article>
+              <h3><span>p. 15</span> 往復の手順を計算にする</h3>
+              <p><strong>RNEA（再帰ニュートン・オイラー法）</strong>は、<span lang="en"><b>R</b>ecursive <b>N</b>ewton–<b>E</b>uler <b>A</b>lgorithm</span> の頭文字です。「再帰」は、となりの部品の計算結果を受け取り、同じ手順を順につなぐこと。行きは土台から手先へ動きを伝え、帰りは手先から土台へ力を集めます。</p>
+              <p>姿勢・速度・加速度を与えると、必要な関節トルクや力が分かります。各リンクで同じ規模の計算をするので、リンク数が2倍になると手間もおよそ2倍。これを O(n) と書きます。</p>
+            </article>
             <article><h3><span>p. 16</span> 手法の前に、部品表を確かめる</h3><p>重いバッテリーの位置を図面で間違えれば、どんな計算法でも求めた力はずれます。まず質量・重心・慣性・接触形状をチェック。式の意味を追うならラグランジュ、必要な力を繰り返し求めるなら RNEA、力から加速度を出すなら ABA（関節体アルゴリズム）が使えます。</p></article>
           </div>
         </details>
@@ -251,6 +270,7 @@
   <footer class="footer">
     <div class="wrap"><p class="brand"><span aria-hidden="true">✦</span> フィジカルAI工作室</p>
       <p>参考資料 <a href="https://modernrobotics.northwestern.edu/nu-gm-book-resource/8-3-newton-euler-inverse-dynamics/">Modern Robotics（逆動力学）</a>、<a href="https://modernrobotics.northwestern.edu/nu-gm-book-resource/8-5-forward-dynamics-of-open-chains/">Modern Robotics（順動力学）</a>、<a href="https://gepettoweb.laas.fr/doc/stack-of-tasks/pinocchio/devel/doxygen-html/md_doc_a-features_g-dynamic.html">Pinocchio</a>、<a href="https://docs.ros.org/en/rolling/Tutorials/Intermediate/URDF/Adding-Physical-and-Collision-Properties-to-a-URDF-Model.html">ROS 2のURDF解説</a></p>
+      <p>用語の由来 <a href="https://galileo.ou.edu/exhibits/equations-relative-movement-systems-bodies.html">コリオリの論文</a>、<a href="https://www.ahdictionary.com/word/search.html?q=centrifugal">遠心の語源</a>、<a href="https://doi.org/10.1007/s40329-014-0049-x">オイラーとラグランジュの研究史</a>、<a href="https://kirkmcd.princeton.edu/examples/ajp_032322.pdf#page=2">ホロノミックの語源</a></p>
     </div>
   </footer>
 </body>
